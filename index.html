@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🤖 Multibot Machine Control</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<!-- Particles.js -->
+<script src="https://cdn.jsdelivr.net/npm/particles.js"></script>
+
+<style>
+html,body {
+  margin:0;
+  padding:0;
+  height:100%;
+  font-family:'Poppins',sans-serif;
+  overflow-x:hidden;
+  color:white;
+  background: linear-gradient(-45deg,#1e1f26,#2c3e50,#34495e,#1e1f26);
+  background-size:400% 400%;
+  animation: gradientBG 15s ease infinite;
+  position: relative;
+}
+
+/* ===== Dimmed overlay (gradient brightness ~30%) ===== */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7); /* 0.7 darkness → ~30% gradient brightness */
+  z-index: -3; /* behind everything */
+  pointer-events: none;
+}
+
+@keyframes gradientBG {
+  0% {background-position:0% 50%;}
+  50% {background-position:100% 50%;}
+  100% {background-position:0% 50%;}
+}
+
+#particles-js {
+  position:fixed;
+  width:100%;
+  height:100%;
+  z-index:-2; /* overlay is behind this, so particles glow */
+}
+
+.background-rover {
+  position:fixed;
+  bottom:0;
+  right:0;
+  opacity:0.08;
+  width:300px;
+  z-index:-1;
+  animation: roverMove 8s infinite alternate ease-in-out;
+}
+@keyframes roverMove {
+  0%{right:0;}
+  50%{right:50px;}
+  100%{right:0;}
+}
+
+header {
+  padding:20px;
+  text-align:center;
+  font-size:2rem;
+  font-weight:600;
+  background: rgba(0,0,0,0.5);
+  box-shadow:0 4px 15px rgba(0,0,0,0.5);
+  animation: fadeInDown 1s;
+}
+@keyframes fadeInDown {
+  0%{opacity:0; transform:translateY(-50px);}
+  100%{opacity:1; transform:translateY(0);}
+}
+
+.container {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:25px;
+  padding:30px;
+  max-width:1200px;
+  margin:auto;
+}
+
+.card {
+  background: rgba(255,255,255,0.05);
+  padding:25px;
+  border-radius:20px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.4);
+  transition: transform 0.5s, box-shadow 0.5s, opacity 1s;
+  position:relative;
+  opacity:0;
+  transform:translateY(50px);
+}
+.card.show {opacity:1; transform:translateY(0);}
+.card h2 {text-align:center; font-size:1.4rem; margin:10px 0;}
+.status {font-size:1.2rem;font-weight:600; margin-top:10px; text-align:center;}
+.ok {color:#2ecc71;} 
+.warn {color:#e74c3c; animation: blink 1.5s infinite;}
+@keyframes blink {50%{opacity:0.3;}}
+
+canvas {margin-top:10px; border-radius:12px; background: rgba(0,0,0,0.3);}
+
+.character {
+  width:50px;
+  height:50px;
+  position:absolute;
+  bottom:10px;
+  animation: floatAnim 3s ease-in-out infinite;
+}
+@keyframes floatAnim {
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-10px);}
+}
+
+.gauge-container {position:relative;width:100%;height:180px;margin:auto;}
+.gauge-svg {width:100%;height:100%;}
+.needle {stroke:red;stroke-width:3;transform-origin:50% 90%; transition: transform 0.5s;}
+</style>
+</head>
+<body>
+
+<div id="particles-js"></div>
+<img src="assets/rover.png" class="background-rover" alt="rover image">
+
+<header>🤖 Multibot Machine Control</header>
+
+<div class="container">
+  <!-- Example card -->
+  <div class="card" id="cardDistance">
+    <!-- Replace with SVG or hosted image -->
+    <svg class="character" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="28" fill="url(#grad1)">
+        <animate attributeName="r" values="28;32;28" dur="2s" repeatCount="indefinite"/>
+      </circle>
+      <defs>
+        <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#00d9ff"/>
+          <stop offset="100%" stop-color="#2ecc71"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <h2>Ultrasonic Distance</h2>
+    <p id="distance">Loading...</p>
+    <canvas id="chartDistance" height="100"></canvas>
+  </div>
+
+  <!-- You can add other cards (Soil, Motion, Gas, Metal) the same way -->
+</div>
+
+<script>
+// particles.js setup
+particlesJS("particles-js",{
+  "particles":{"number":{"value":50},"size":{"value":3},"move":{"speed":1},"line_linked":{"enable":true}},
+  "interactivity":{"events":{"onhover":{"enable":true,"mode":"repulse"}}}
+});
+
+// Animate cards
+window.addEventListener('load',()=> {
+  document.querySelectorAll('.card').forEach((c,i)=>setTimeout(()=>c.classList.add('show'), i*200));
+});
+</script>
+</body>
+</html>
